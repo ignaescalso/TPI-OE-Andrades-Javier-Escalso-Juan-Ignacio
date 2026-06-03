@@ -8,7 +8,10 @@ class ChatBotVacaciones:
     def __init__(self):
 
         self.estado = Estado.INICIO
-        self.id_solicitud = 1
+
+        self.id_solicitud = (
+            Database.obtener_siguiente_id()
+        )
 
     def pedir_legajo(self):
 
@@ -44,7 +47,9 @@ class ChatBotVacaciones:
 
             return empleado
 
-    def pedir_dias(self, empleado):
+    def pedir_dias(
+            self,
+            empleado):
 
         while True:
 
@@ -69,8 +74,8 @@ class ChatBotVacaciones:
             if dias <= 0:
 
                 print(
-                    "ERROR: La cantidad "
-                    "debe ser mayor que cero."
+                    "ERROR: Los días deben "
+                    "ser mayores que cero."
                 )
 
                 continue
@@ -97,15 +102,18 @@ class ChatBotVacaciones:
             respuesta = input(
                 "\nSupervisor aprueba "
                 "(s/n): "
-            ).lower().strip()
+            ).strip().lower()
 
-            if respuesta in ["s", "n"]:
+            if respuesta in [
+                "s",
+                "n"
+            ]:
 
                 return respuesta
 
             print(
-                "ERROR: Ingrese "
-                "solamente 's' o 'n'."
+                "ERROR: Debe ingresar "
+                "'s' o 'n'."
             )
 
     def iniciar(self):
@@ -145,12 +153,8 @@ class ChatBotVacaciones:
                 dias
             )
 
-            Database.guardar_solicitud(
-                solicitud
-            )
-
             print(
-                "\nSolicitud registrada."
+                "\nSolicitud creada."
             )
 
             self.estado = (
@@ -165,6 +169,10 @@ class ChatBotVacaciones:
 
                 solicitud.rechazar()
 
+                Database.guardar_solicitud(
+                    solicitud
+                )
+
                 print(
                     "\nSolicitud rechazada "
                     "por el supervisor."
@@ -176,6 +184,10 @@ class ChatBotVacaciones:
 
             solicitud.aprobar()
 
+            Database.guardar_solicitud(
+                solicitud
+            )
+
             self.estado = (
                 Estado.ACTUALIZAR_REGISTROS
             )
@@ -183,6 +195,12 @@ class ChatBotVacaciones:
             empleado.descontar_dias(
                 dias
             )
+
+            Database.actualizar_empleado(
+                empleado
+            )
+
+            self.id_solicitud += 1
 
             print(
                 "\nSolicitud aprobada."
@@ -202,19 +220,20 @@ class ChatBotVacaciones:
         except FileNotFoundError:
 
             print(
-                "\nERROR: No se encontró "
-                "el archivo de datos."
+                "\nERROR: Archivo "
+                "de datos inexistente."
             )
 
         except PermissionError:
 
             print(
-                "\nERROR: No tiene permisos "
+                "\nERROR: Sin permisos "
                 "para acceder a los archivos."
             )
 
         except Exception as e:
 
             print(
-                f"\nERROR INESPERADO: {e}"
+                f"\nERROR INESPERADO: "
+                f"{e}"
             )
